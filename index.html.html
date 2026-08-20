@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarFind | Government & Merit Scholarship Finder Assistant</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        
+        <!-- Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="App.switchView('home')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="text-xl font-black tracking-tight text-slate-900">Scholar<span class="text-indigo-600">Find</span></span>
+            <span class="hidden sm:inline-block ml-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 rounded-md border border-indigo-100">NSP & SSP Assistant</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="#" data-view="home" class="nav-link text-sm font-bold text-indigo-600 hover:text-indigo-600 transition-colors">Home</a>
+          <a href="#" data-view="finder" class="nav-link text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Find Scholarships</a>
+          <a href="#" data-view="browse" class="nav-link text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Browse All Schemes</a>
+          <a href="#" data-view="deadlines" class="nav-link text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-1.5">
+            Deadlines
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+          </a>
+          <a href="#" data-view="dashboard" class="nav-link text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-1.5">
+            Dashboard
+            <span id="nav-saved-count" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-600 text-white">0</span>
+          </a>
+        </nav>
+
+        <!-- Right Side: Account Switcher & CTA -->
+        <div class="hidden sm:flex items-center gap-3 relative">
+          
+          <!-- Account Switcher Dropdown Button -->
+          <div class="relative">
+            <button id="nav-account-btn" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-left shadow-xs">
+              <span id="nav-account-avatar" class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                👤
+              </span>
+              <div class="max-w-[120px]">
+                <span id="nav-account-name" class="block text-xs font-bold text-slate-900 truncate">Guest Student</span>
+                <span id="nav-account-role" class="block text-[10px] text-slate-500 truncate">Guest Session</span>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="nav-account-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-2xl p-2 z-50 space-y-1">
+              <div id="nav-accounts-dropdown-list" class="max-h-48 overflow-y-auto space-y-1 pb-2 border-b border-slate-100">
+                <!-- Populated by JS -->
+              </div>
+              <div class="pt-1 space-y-1">
+                <button onclick="App.openCreateProfileModal()" class="w-full text-left px-3 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors flex items-center gap-2">
+                  <span>+</span> Add / Create Another Profile
+                </button>
+                <button onclick="App.switchAccount('guest')" class="w-full text-left px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                  <span>👤</span> Switch to Guest Mode
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Find Scholarships Button -->
+          <button onclick="App.switchView('finder')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            Find Scholarships
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <div class="flex md:hidden items-center gap-2">
+          <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-2">
+      <a href="#" data-view="home" class="nav-link block px-3 py-2 rounded-lg text-sm font-bold text-indigo-600">Home</a>
+      <a href="#" data-view="finder" class="nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Find Scholarships</a>
+      <a href="#" data-view="browse" class="nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Browse All Schemes</a>
+      <a href="#" data-view="deadlines" class="nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Deadlines</a>
+      <a href="#" data-view="dashboard" class="nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Dashboard</a>
+      <div class="pt-2 flex flex-col gap-2">
+        <button onclick="App.openCreateProfileModal()" class="w-full py-2 rounded-xl text-xs font-bold text-indigo-600 bg-indigo-50 text-center">
+          + Create Student Profile
+        </button>
+        <button onclick="App.switchView('finder')" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 text-center">
+          Find My Scholarships Now
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <main class="flex-1">
+
+    <!-- ================= VIEW 1: HOME / LANDING PAGE ================= -->
+    <section id="home-view" class="space-y-16 sm:space-y-24 pb-20">
+      
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden hero-gradient pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-indigo-100/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Hero Left Text -->
+            <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-50/90 text-indigo-700 border border-indigo-200/80 shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>NSP, SSP & State Government Schemes 2026</span>
+              </div>
+
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
+                Find Scholarships <br class="hidden sm:inline" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-800">
+                  You’re Eligible For
+                </span>
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Discover government and merit scholarships matched to your education, category, age, and state criteria — including <strong>NSP, Karnataka SSP, MahaDBT, AICTE</strong>, and top foundations.
+              </p>
+
+              <!-- CTA Buttons -->
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                <button onclick="App.switchView('finder')" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5">
+                  <span>Find My Scholarships</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <button onclick="App.switchView('browse')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-all">
+                  Browse All Schemes
+                </button>
+              </div>
+
+              <!-- Quick Privacy & Portal Badges -->
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs text-slate-500 pt-3">
+                <span class="flex items-center gap-1 font-medium bg-white/70 px-2.5 py-1 rounded-md border border-slate-200/60">
+                  <span class="text-emerald-600 font-bold">✓</span> NSP & SSP Portals
+                </span>
+                <span class="flex items-center gap-1 font-medium bg-white/70 px-2.5 py-1 rounded-md border border-slate-200/60">
+                  <span class="text-emerald-600 font-bold">✓</span> Multi-Account Switcher
+                </span>
+                <span class="flex items-center gap-1 font-medium bg-white/70 px-2.5 py-1 rounded-md border border-slate-200/60">
+                  <span class="text-emerald-600 font-bold">✓</span> 100% Free & Verified
+                </span>
+              </div>
+            </div>
+
+            <!-- Hero Right: INTERACTIVE SIMULATOR MOCKUP (User Requested Interactive Part) -->
+            <div class="lg:col-span-6 relative flex items-center justify-center">
+              <div class="w-full max-w-lg relative">
+                
+                <!-- Floating Interactive Pill 1 (Top Right) -->
+                <div onclick="App.filterGovernmentSchemes()" class="interactive-floating-pill absolute -top-6 -right-3 sm:-right-6 glass-card px-3.5 py-2 rounded-2xl border border-white shadow-lg animate-float z-20 flex items-center gap-2 bg-white/95">
+                  <span class="text-xl">🎓</span>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1">
+                      AICTE, NSP & SSP
+                      <span class="text-[9px] bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.2 rounded">Click</span>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-semibold">Government Schemes Portal</div>
+                  </div>
+                </div>
+
+                <!-- Floating Interactive Pill 2 (Bottom Left) -->
+                <div onclick="App.switchView('deadlines')" class="interactive-floating-pill absolute -bottom-6 -left-3 sm:-left-6 glass-card px-3.5 py-2 rounded-2xl border border-white shadow-lg animate-float-delayed z-20 flex items-center gap-2 bg-white/95">
+                  <span class="text-xl">⚡</span>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1">
+                      Deadline Alerts
+                      <span class="text-[9px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.2 rounded">Live</span>
+                    </div>
+                    <div class="text-[10px] text-rose-500 font-semibold">Closing in 5 days →</div>
+                  </div>
+                </div>
+
+                <!-- Center Interactive Glass Card -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-4 relative z-10">
+                  
+                  <!-- Interactive Header with Match Score Gauge -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-500/20 text-sm">
+                        AI
+                      </div>
+                      <div>
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                          Scholarship Match
+                          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        </h4>
+                        <p class="text-[11px] text-slate-500">Live Eligibility Simulator</p>
+                      </div>
+                    </div>
+                    <span id="hero-mock-score" class="match-badge high px-3 py-1 text-xs shadow-md">
+                      98% Match
+                    </span>
+                  </div>
+
+                  <!-- Interactive Preset Selector Chips -->
+                  <div class="space-y-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Try Live Profiles:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button onclick="App.selectHeroPreset('nsp')" data-preset="nsp" class="hero-preset-chip active px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent">
+                        🏛️ NSP Central
+                      </button>
+                      <button onclick="App.selectHeroPreset('ssp')" data-preset="ssp" class="hero-preset-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent">
+                        📍 SSP Karnataka
+                      </button>
+                      <button onclick="App.selectHeroPreset('women_stem')" data-preset="women_stem" class="hero-preset-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent">
+                        👩 Pragati Girls
+                      </button>
+                      <button onclick="App.selectHeroPreset('medical')" data-preset="medical" class="hero-preset-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent">
+                        🩺 Medical
+                      </button>
+                      <button onclick="App.selectHeroPreset('mahadbt')" data-preset="mahadbt" class="hero-preset-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent">
+                        🏛️ MahaDBT
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic Scheme Preview Box -->
+                  <div class="bg-slate-50/90 hover:bg-slate-100/90 transition-all p-4 rounded-2xl border border-slate-200/80 space-y-2 cursor-pointer" onclick="App.viewHeroScholarshipDetails()">
+                    <div class="flex items-center justify-between gap-2">
+                      <span id="hero-mock-portal" class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                        🏛️ National Scholarship Portal (NSP)
+                      </span>
+                      <span class="text-[10px] text-slate-400 hover:text-indigo-600 font-semibold">Click to View Details ↗</span>
+                    </div>
+
+                    <div id="hero-mock-name" class="text-sm font-bold text-slate-900 leading-snug">
+                      NSP Central Sector Scheme
+                    </div>
+
+                    <div id="hero-mock-amount" class="text-xl font-black text-indigo-600 tracking-tight">
+                      ₹20,000 / year
+                    </div>
+
+                    <div id="hero-mock-criteria" class="text-xs text-slate-600 flex items-center gap-1 leading-snug">
+                      <span class="text-emerald-500 font-bold">✓</span> Undergraduate • Income &lt; ₹4.5L • Min 80%
+                    </div>
+                  </div>
+
+                  <!-- Interactive Action Footer -->
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="App.testHeroProfileInFinder()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all flex items-center justify-center gap-1.5">
+                      <span>⚡ Test In Finder</span>
+                    </button>
+                    <button onclick="App.viewHeroScholarshipDetails()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all flex items-center justify-center gap-1">
+                      <span>View Scheme Details</span>
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats Ribbon (Cleaned: No Financial Aid section) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="glass-card p-5 rounded-2xl border border-slate-200/80 text-center">
+            <span id="stat-scholarships" class="text-2xl sm:text-3xl font-black text-indigo-600 block">500+ Schemes</span>
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Scholarships Listed</span>
+          </div>
+          <div class="glass-card p-5 rounded-2xl border border-slate-200/80 text-center">
+            <span id="stat-portals" class="text-2xl sm:text-3xl font-black text-slate-900 block">15+ Portals</span>
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">NSP, SSP & State Schemes</span>
+          </div>
+          <div class="glass-card p-5 rounded-2xl border border-slate-200/80 text-center">
+            <span id="stat-students" class="text-2xl sm:text-3xl font-black text-slate-900 block">10,000+</span>
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Students Assisted</span>
+          </div>
+          <div class="glass-card p-5 rounded-2xl border border-slate-200/80 text-center">
+            <span id="stat-accuracy" class="text-2xl sm:text-3xl font-black text-emerald-600 block">98%</span>
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Match Accuracy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md">Simple 3-Step Process</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mt-3">
+            How ScholarFind Works
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-2">
+            No more browsing through hundreds of confusing government PDFs. We match you directly.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <div class="glass-card p-8 rounded-3xl border border-slate-200/80 relative">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg mb-5 shadow-lg shadow-indigo-600/20">
+              1
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Create Profile or Guest</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Create an account to track multiple student profiles, or continue as a guest with instant access.
+            </p>
+          </div>
+
+          <div class="glass-card p-8 rounded-3xl border border-slate-200/80 relative">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg mb-5 shadow-lg shadow-indigo-600/20">
+              2
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Smart Match Algorithm</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Our engine evaluates criteria weights (Education, Category, Income, Marks, State) to calculate your match score.
+            </p>
+          </div>
+
+          <div class="glass-card p-8 rounded-3xl border border-slate-200/80 relative">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg mb-5 shadow-lg shadow-indigo-600/20">
+              3
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Apply on Official Portals</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Get clear breakdown reasons, bookmark favorite schemes, and apply directly on NSP, SSP, and State portals.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Featured Scholarships Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md">Government & Merit Schemes</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2">
+              Featured Scholarships (NSP, SSP & AICTE)
+            </h2>
+          </div>
+          <button onclick="App.switchView('browse')" class="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+            Explore All Schemes →
+          </button>
+        </div>
+
+        <div id="featured-scholarships-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Call To Action Banner -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-800 p-8 sm:p-12 text-white text-center sm:text-left relative overflow-hidden shadow-2xl">
+          <div class="relative z-10 max-w-2xl space-y-4">
+            <h3 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              Ready to Discover Your Eligible Government Scholarships?
+            </h3>
+            <p class="text-sm sm:text-base text-indigo-100">
+              Take 2 minutes to fill out your details and let our assistant match you with NSP, SSP, and merit grants.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="App.switchView('finder')" class="px-8 py-3.5 rounded-2xl text-sm font-bold text-slate-900 bg-white hover:bg-indigo-50 shadow-xl transition-all transform hover:-translate-y-0.5">
+                Start Scholarship Finder →
+              </button>
+              <button onclick="App.openCreateProfileModal()" class="px-6 py-3.5 rounded-2xl text-sm font-bold text-white bg-indigo-500/40 hover:bg-indigo-500/60 border border-indigo-300/40 backdrop-blur-sm transition-all">
+                + Create Student Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW 2: MULTI-STEP FINDER WIZARD ================= -->
+    <section id="finder-view" class="hidden py-10 sm:py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-white">
+        
+        <div id="finder-prefill-banner" class="hidden mb-6 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 text-indigo-900">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+            <span>Pre-filled from active profile: <strong id="finder-prefill-name" class="font-bold">Student Name</strong></span>
+          </div>
+          <span class="text-slate-500 text-[11px]">You can modify any field below before matching</span>
+        </div>
+
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md">Smart Eligibility Wizard</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2">
+            Scholarship Finder Assistant
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Complete the 3 quick steps below to discover your personalized matching scholarships.
+          </p>
+        </div>
+
+        <div class="mb-8">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-3">
+            <div id="step-indicator-1" class="flex items-center gap-1.5 text-indigo-600 font-bold">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+              <span>Personal Info</span>
+            </div>
+            <div id="step-indicator-2" class="flex items-center gap-1.5 text-slate-400 font-medium">
+              <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">2</span>
+              <span>Academic Info</span>
+            </div>
+            <div id="step-indicator-3" class="flex items-center gap-1.5 text-slate-400 font-medium">
+              <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">3</span>
+              <span>Eligibility Criteria</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300 rounded-full" style="width: 33%;"></div>
+          </div>
+        </div>
+
+        <!-- Multi-Step Form Element -->
+        <form id="scholarship-finder-form" onsubmit="App.submitFinderForm(event)">
+          
+          <!-- STEP 1: Personal Information -->
+          <div id="form-step-1" class="space-y-4">
+            <h3 class="text-base font-bold text-slate-900 pb-2 border-b border-slate-100">Step 1 — Personal Details</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="input-name" required placeholder="e.g. Priya Sharma" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Age <span class="text-rose-500">*</span></label>
+                <input type="number" id="input-age" required min="10" max="80" placeholder="e.g. 19" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Gender</label>
+                <select id="input-gender" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Transgender">Transgender</option>
+                  <option value="All" selected>Prefer not to say / All</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Address <span class="text-rose-500">*</span></label>
+                <input type="email" id="input-email" required placeholder="e.g. priya.sharma@example.com" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number <span class="text-slate-400 font-normal">(Private)</span></label>
+                <input type="tel" id="input-phone" placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Domicile State (For SSP/State Schemes)</label>
+                <select id="input-state" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="">All / Pan-India</option>
+                  <option value="Karnataka">Karnataka (SSP Schemes)</option>
+                  <option value="Maharashtra">Maharashtra (MahaDBT Schemes)</option>
+                  <option value="West Bengal">West Bengal (SVMCM Schemes)</option>
+                  <option value="Gujarat">Gujarat (MYSY Schemes)</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh (Saksham UP)</option>
+                  <option value="Bihar">Bihar (PMS Bihar)</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Jammu and Kashmir">Jammu and Kashmir (PMSSS)</option>
+                  <option value="Ladakh">Ladakh</option>
+                  <option value="Assam">Assam (Ishan Uday NER)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">City / Town</label>
+                <input type="text" id="input-city" placeholder="e.g. Bengaluru" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+              </div>
+            </div>
+
+            <div class="pt-6 flex justify-end">
+              <button type="button" onclick="App.setStep(2)" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all">
+                Next: Academic Info →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Academic Information -->
+          <div id="form-step-2" class="hidden space-y-4">
+            <h3 class="text-base font-bold text-slate-900 pb-2 border-b border-slate-100">Step 2 — Academic Details</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Current Education Level <span class="text-rose-500">*</span></label>
+                <select id="input-education" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="10th">10th Standard / Matriculation</option>
+                  <option value="12th">12th Standard / Higher Secondary</option>
+                  <option value="Diploma">Diploma / Polytechnic</option>
+                  <option value="Undergraduate" selected>Undergraduate (B.Tech, MBBS, B.Sc, B.Com, B.A)</option>
+                  <option value="Postgraduate">Postgraduate (M.Tech, M.Sc, M.A, MBA, MD)</option>
+                  <option value="PhD">PhD / Doctoral</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Course / Stream <span class="text-rose-500">*</span></label>
+                <select id="input-course" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="Engineering" selected>Engineering / B.Tech / B.E.</option>
+                  <option value="Computer Science">Computer Science / IT / AI</option>
+                  <option value="Medical">Medical / MBBS / BDS / Nursing</option>
+                  <option value="Commerce">Commerce / B.Com / Accounting</option>
+                  <option value="Science">Pure Sciences (B.Sc / M.Sc)</option>
+                  <option value="Arts">Arts / Humanities / Social Sciences</option>
+                  <option value="Management">Management / BBA / MBA</option>
+                  <option value="Other">Other Disciplines</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Current Year of Study</label>
+                <select id="input-year" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="1st Year" selected>1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                  <option value="Final Year">Final Year</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Percentage / CGPA <span class="text-rose-500">*</span></label>
+                <input type="text" id="input-percentage" required placeholder="e.g. 85 or 8.5 CGPA" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                <span class="text-[10px] text-slate-400">Enter percentage (0-100) or 10-pt CGPA</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Institution Type</label>
+                <select id="input-institution" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="Government" selected>Government / Central / State Univ</option>
+                  <option value="Government-Aided">Government-Aided</option>
+                  <option value="Private">Private / Deemed University</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-6 flex justify-between">
+              <button type="button" onclick="App.setStep(1)" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                ← Back
+              </button>
+              <button type="button" onclick="App.setStep(3)" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all">
+                Next: Eligibility Info →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Eligibility Information -->
+          <div id="form-step-3" class="hidden space-y-4">
+            <h3 class="text-base font-bold text-slate-900 pb-2 border-b border-slate-100">Step 3 — Eligibility & Socio-Economic Information</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Social Category <span class="text-rose-500">*</span></label>
+                <select id="input-category" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="General" selected>General</option>
+                  <option value="OBC">OBC (Other Backward Classes)</option>
+                  <option value="SC">SC (Scheduled Caste)</option>
+                  <option value="ST">ST (Scheduled Tribe)</option>
+                  <option value="EWS">EWS (Economically Weaker Section)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Annual Family Income <span class="text-rose-500">*</span></label>
+                <select id="input-income" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="Below ₹1 Lakh">Below ₹1 Lakh</option>
+                  <option value="₹1–2.5 Lakh" selected>₹1–2.5 Lakh</option>
+                  <option value="₹2.5–5 Lakh">₹2.5–5 Lakh</option>
+                  <option value="₹5–8 Lakh">₹5–8 Lakh</option>
+                  <option value="Above ₹8 Lakh">Above ₹8 Lakh</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Specially-Abled / Disability (Divyangjan)?</label>
+                <select id="input-disability" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="No" selected>No</option>
+                  <option value="Yes">Yes (Benchmark ≥ 40%)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Minority Community Status?</label>
+                <select id="input-minority" class="w-full px-3.5 py-2.5 rounded-xl text-sm form-input-styled bg-white">
+                  <option value="No" selected>No</option>
+                  <option value="Yes">Yes (Muslim, Christian, Sikh, Buddhist, Jain, Parsi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-3 pb-1">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="input-consent" required class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 mt-0.5">
+                <span class="text-xs text-slate-600">
+                  I confirm that the information provided is accurate and matches my academic and category documents.
+                </span>
+              </label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center gap-2 text-xs text-indigo-900">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+              <span>Your information is used only to find scholarships matching your eligibility. Phone numbers are strictly private.</span>
+            </div>
+
+            <div class="pt-6 flex justify-between items-center">
+              <button type="button" onclick="App.setStep(2)" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                ← Back
+              </button>
+              <button type="submit" class="px-8 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-600/25 transition-all transform hover:-translate-y-0.5">
+                Analyze My Eligibility →
+              </button>
+            </div>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: RESULTS DISCOVERY VIEW ================= -->
+    <section id="results-view" class="hidden py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 glass-panel rounded-3xl border border-white shadow-lg">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-emerald-600 bg-emerald-50 px-3 py-1 rounded-md border border-emerald-200">
+            Eligibility Analysis Complete
+          </span>
+          <h2 id="results-match-count" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2">
+            Scholarships Matched For You
+          </h2>
+          <p id="results-student-summary" class="text-xs sm:text-sm text-slate-600 mt-1">
+            Analyzing strongest educational and government grant fits.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="App.exportReport()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-xs transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print / PDF Report
+          </button>
+          <button onclick="App.switchView('finder')" class="px-4 py-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors">
+            Update My Details ✎
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Spotlight: Top 3 Recommendations -->
+      <div id="top-recommendations-section" class="space-y-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">★</div>
+          <h3 class="text-lg font-bold text-slate-900">Recommended For You (Top Scheme Matches)</h3>
+        </div>
+        <p class="text-xs text-slate-500">
+          Based on your education, category, academic performance, and income, these schemes are your strongest matches.
+        </p>
+
+        <div id="top-recommendations-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Filter Controls Bar for Results -->
+      <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <input type="text" placeholder="Search within matched schemes (e.g. NSP, SSP, AICTE)..." oninput="App.applyFilter('q', this.value)" class="filter-search-input w-full px-3.5 py-2 rounded-xl text-xs border border-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="flex items-center gap-2">
+          <select onchange="App.applyFilter('category', this.value)" class="filter-select text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white">
+            <option value="">All Categories</option>
+            <option value="General">General</option>
+            <option value="OBC">OBC</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+            <option value="EWS">EWS</option>
+          </select>
+          <select onchange="App.applyFilter('education', this.value)" class="filter-select text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white">
+            <option value="">All Education Levels</option>
+            <option value="10th">10th</option>
+            <option value="12th">12th</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Undergraduate">Undergraduate</option>
+            <option value="Postgraduate">Postgraduate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- All Matched Scholarships Grid -->
+      <div id="matched-scholarships-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State Fallback -->
+      <div id="results-empty-state" class="hidden glass-card rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 border border-slate-200">
+        <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-2xl">
+          🔍
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">We couldn't find an exact 100% scholarship match.</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Some government schemes may require slightly different category or income criteria. You can modify your details or browse close alternative schemes below.
+        </p>
+        <div>
+          <button onclick="App.switchView('finder')" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md">
+            Update My Details
+          </button>
+        </div>
+        
+        <div class="pt-6 border-t border-slate-100 text-left">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Scholarships with Relaxed Criteria:</h4>
+          <div id="relaxed-scholarships-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW 4: BROWSE ALL SCHOLARSHIPS ================= -->
+    <section id="browse-view" class="hidden py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md">Master Catalog</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+            Browse All Scholarships & Schemes
+          </h2>
+        </div>
+        <span id="browse-count-label" class="text-xs font-semibold text-slate-500">Showing scholarships</span>
+      </div>
+
+      <!-- Filters & Search Grid Bar with Portal Filter -->
+      <div class="p-5 glass-panel rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Search Keywords</label>
+            <input type="text" placeholder="Search name, NSP, SSP, tags..." oninput="App.applyFilter('q', this.value)" class="filter-search-input w-full px-3 py-2 rounded-xl text-xs border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white">
+          </div>
+
+          <!-- Portal Filter -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Portal / Authority</label>
+            <select id="browse-portal-filter" onchange="App.applyFilter('portal', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white font-medium">
+              <option value="">All Portals (NSP, SSP & More)</option>
+              <option value="NSP">National Scholarship Portal (NSP)</option>
+              <option value="SSP">Karnataka State Portal (SSP)</option>
+              <option value="AICTE">AICTE Central Schemes</option>
+              <option value="MahaDBT">Maharashtra MahaDBT</option>
+              <option value="State Portal">Other State Portals (WB, Guj, UP, Bihar)</option>
+              <option value="Central Govt">Central Government (DST)</option>
+              <option value="Foundation">Corporate & Philanthropic Foundations</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Education Level</label>
+            <select onchange="App.applyFilter('education', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white">
+              <option value="">All Levels</option>
+              <option value="10th">10th</option>
+              <option value="12th">12th</option>
+              <option value="Diploma">Diploma</option>
+              <option value="Undergraduate">Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+              <option value="PhD">PhD</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Category</label>
+            <select onchange="App.applyFilter('category', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white">
+              <option value="">All Categories</option>
+              <option value="General">General</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="EWS">EWS</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200/60">
+          
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Course Stream</label>
+            <select onchange="App.applyFilter('course', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white">
+              <option value="">All Streams</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Medical">Medical</option>
+              <option value="Commerce">Commerce</option>
+              <option value="Science">Science</option>
+              <option value="Arts">Arts</option>
+              <option value="Management">Management</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Deadline Urgency</label>
+            <select onchange="App.applyFilter('urgency', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white">
+              <option value="">Any Deadline</option>
+              <option value="closing_soon">🔴 Closing in 7 Days</option>
+              <option value="closing_month">🟡 Closing this Month</option>
+              <option value="plenty_time">🟢 Plenty of Time</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Sort By</label>
+            <select onchange="App.applyFilter('sort_by', this.value)" class="filter-select w-full px-3 py-2 rounded-xl text-xs border border-slate-200 bg-white">
+              <option value="featured">Featured First</option>
+              <option value="amount_high">Highest Amount (₹ High to Low)</option>
+              <option value="amount_low">Lowest Amount</option>
+              <option value="deadline">Nearest Deadline</option>
+              <option value="min_percentage">Minimum Percentage</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <button onclick="App.resetFilters()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+              Reset Filters
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Browse Results Grid -->
+      <div id="browse-scholarships-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW 5: DEADLINES TRACKER BOARD ================= -->
+    <section id="deadlines-view" class="hidden py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-bold tracking-wider uppercase text-rose-600 bg-rose-50 px-3 py-1 rounded-md border border-rose-200">
+          Time-Sensitive Schemes
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mt-2">
+          Application Deadlines Tracker
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Stay on top of upcoming scholarship deadlines so you never miss an application window.
+        </p>
+      </div>
+
+      <!-- Closing Soon (Next 7 Days) -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-red-200">
+          <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+          <h3 class="text-base sm:text-lg font-black text-red-700 uppercase tracking-wide">
+            🔴 Closing Soon (Next 7 Days)
+          </h3>
+        </div>
+        <div id="deadlines-closing-soon-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Closing This Month (Next 30 Days) -->
+      <div class="space-y-4 pt-6">
+        <div class="flex items-center gap-2 pb-2 border-b border-amber-200">
+          <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+          <h3 class="text-base sm:text-lg font-black text-amber-800 uppercase tracking-wide">
+            🟡 Closing This Month (Next 30 Days)
+          </h3>
+        </div>
+        <div id="deadlines-closing-month-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Plenty of Time -->
+      <div class="space-y-4 pt-6">
+        <div class="flex items-center gap-2 pb-2 border-b border-emerald-200">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="text-base sm:text-lg font-black text-emerald-800 uppercase tracking-wide">
+            🟢 Open Opportunities (Plenty of Time)
+          </h3>
+        </div>
+        <div id="deadlines-plenty-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW 6: STUDENT DASHBOARD & MULTI-ACCOUNT ================= -->
+    <section id="dashboard-view" class="hidden py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md">Personal Space</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+            Student Dashboard & Multi-Account Center
+          </h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="App.openCreateProfileModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-xs transition-colors">
+            + Add Profile / Account
+          </button>
+          <button onclick="App.runDirectMatchFromProfile()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md">
+            ⚡ Run Match for Active Profile
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Accounts Manager & Profile Card -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <div class="glass-card p-6 rounded-3xl border border-slate-200/90 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Registered Accounts</h3>
+              <button onclick="App.openCreateProfileModal()" class="text-xs font-bold text-indigo-600 hover:underline">
+                + New
+              </button>
+            </div>
+            
+            <div id="dashboard-accounts-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-3xl border border-slate-200/90 space-y-4">
+            <div class="flex items-center gap-3">
+              <div id="dash-active-avatar" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+                👤
+              </div>
+              <div>
+                <h3 id="dash-profile-name" class="text-base font-bold text-slate-900">Guest Student</h3>
+                <p id="dash-profile-edu" class="text-xs text-slate-500">Undergraduate • Engineering</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+              <div class="flex justify-between">
+                <span>Category:</span>
+                <span id="dash-profile-cat" class="font-bold text-slate-800">General</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Academic Score:</span>
+                <span id="dash-profile-score" class="font-bold text-slate-800">80% Marks</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Family Income:</span>
+                <span id="dash-profile-income" class="font-bold text-slate-800">₹1–2.5 Lakh</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Domicile State:</span>
+                <span id="dash-profile-state" class="font-bold text-slate-800">Pan-India</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="App.switchView('finder')" class="w-full py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors text-center">
+                Edit Criteria / Re-run Finder ✎
+              </button>
+            </div>
+          </div>
+
+          <!-- Application Status Tracker Widget -->
+          <div class="glass-card p-6 rounded-3xl border border-slate-200/90 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">Application Tracker</h4>
+              <span class="text-[10px] font-semibold text-slate-400">Live Status</span>
+            </div>
+            <div id="dashboard-applied-list" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Saved / Bookmarked Scholarships Grid -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Saved Scholarships</h3>
+            <span class="text-xs text-slate-500">Bookmarked for this active account</span>
+          </div>
+
+          <div id="dashboard-saved-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= FLOATING COMPARISON DRAWER ================= -->
+  <div id="compare-floating-drawer" class="compare-drawer hidden-drawer">
+    <div class="glass-dark text-white p-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs font-black">
+          <span id="compare-count-badge">0</span>
+        </div>
+        <div class="text-xs">
+          <span class="font-bold block">Scholarships Selected</span>
+          <span class="text-slate-400 text-[10px]">Compare up to 4</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="App.openCompareModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-900 bg-white hover:bg-indigo-50 shadow-md">
+          Compare Now →
+        </button>
+        <button onclick="App.clearCompare()" title="Clear Selection" class="p-2 text-slate-400 hover:text-rose-400 text-xs">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INITIAL ONBOARDING PROMPT ================= -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-8 text-center space-y-6 border border-slate-200">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-indigo-500/30">
+        🎓
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-2xl font-black text-slate-900 tracking-tight">Welcome to ScholarFind</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Would you like to create a student profile to save your criteria and track government applications (NSP, SSP & more), or continue as a guest?
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <button onclick="App.chooseCreateProfile()" class="p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 hover:bg-indigo-100/70 text-left transition-all group cursor-pointer">
+          <div class="text-base font-black text-indigo-700 flex items-center justify-between">
+            <span>Create Profile</span>
+            <span class="text-lg">🚀</span>
+          </div>
+          <p class="text-[11px] text-indigo-900 mt-1 leading-snug">Save bookmarks, manage multiple student profiles, and track applied schemes.</p>
+        </button>
+
+        <button onclick="App.chooseGuestMode()" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-left transition-all group cursor-pointer">
+          <div class="text-base font-black text-slate-800 flex items-center justify-between">
+            <span>Guest Mode</span>
+            <span class="text-lg">👤</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 leading-snug">Explore scholarships immediately without creating an account.</p>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-slate-400">
+        You can always switch profiles or create new accounts anytime from the top navigation bar.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE / ADD PROFILE ================= -->
+  <div id="create-profile-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative border border-slate-200">
+      <button onclick="App.closeCreateProfileModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+
+      <div class="mb-5">
+        <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Account Setup</span>
+        <h3 class="text-xl font-black text-slate-900 tracking-tight mt-1">Create Student Profile</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Add a new student profile to save eligibility criteria and track applications.</p>
+      </div>
+
+      <form onsubmit="App.handleCreateProfileSubmit(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="prof-name" required placeholder="e.g. Priya Sharma" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+            <input type="email" id="prof-email" required placeholder="e.g. priya@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Age</label>
+            <input type="number" id="prof-age" value="19" min="10" max="80" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Gender</label>
+            <select id="prof-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="All" selected>All / Prefer not to say</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Domicile State (For SSP/State Schemes)</label>
+            <select id="prof-state" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="">Pan-India</option>
+              <option value="Karnataka">Karnataka (SSP)</option>
+              <option value="Maharashtra">Maharashtra (MahaDBT)</option>
+              <option value="West Bengal">West Bengal (SVMCM)</option>
+              <option value="Gujarat">Gujarat (MYSY)</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Education Level</label>
+            <select id="prof-education" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="10th">10th Standard</option>
+              <option value="12th">12th Standard</option>
+              <option value="Diploma">Diploma</option>
+              <option value="Undergraduate" selected>Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+              <option value="PhD">PhD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Stream</label>
+            <select id="prof-course" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="Engineering" selected>Engineering</option>
+              <option value="Computer Science">Computer Science / IT</option>
+              <option value="Medical">Medical / MBBS</option>
+              <option value="Commerce">Commerce</option>
+              <option value="Science">Pure Sciences</option>
+              <option value="Arts">Arts / Humanities</option>
+              <option value="Management">Management</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Percentage / CGPA</label>
+            <input type="text" id="prof-percentage" value="85" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Social Category</label>
+            <select id="prof-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="General" selected>General</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="EWS">EWS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Annual Family Income</label>
+            <select id="prof-income" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="Below ₹1 Lakh">Below ₹1 Lakh</option>
+              <option value="₹1–2.5 Lakh" selected>₹1–2.5 Lakh</option>
+              <option value="₹2.5–5 Lakh">₹2.5–5 Lakh</option>
+              <option value="₹5–8 Lakh">₹5–8 Lakh</option>
+              <option value="Above ₹8 Lakh">Above ₹8 Lakh</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Specially-Abled (Divyangjan)?</label>
+            <select id="prof-disability" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="No" selected>No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Minority Status?</label>
+            <select id="prof-minority" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="No" selected>No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-end gap-2">
+          <button type="button" onclick="App.closeCreateProfileModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors font-medium">
+            Cancel
+          </button>
+          <button type="submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-all">
+            Save Profile & Activate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SCHOLARSHIP DETAILS ================= -->
+  <div id="scholarship-details-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative border border-slate-200">
+      <button onclick="App.closeDetailsModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <div id="details-modal-body">
+        <!-- Populated by Components.renderScholarshipDetailModal -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SCHOLARSHIP COMPARISON MATRIX ================= -->
+  <div id="scholarship-compare-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative border border-slate-200">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Side-by-Side Analysis</span>
+          <h3 class="text-xl font-black text-slate-900 tracking-tight mt-1">Compare Scholarships</h3>
+        </div>
+        <button onclick="App.closeCompareModal()" class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div id="comparison-modal-body">
+        <!-- Populated by Components.renderComparisonMatrix -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SCANNER LOADING EXPERIENCE ================= -->
+  <div id="analysis-loading-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center space-y-6 border border-slate-200">
+      
+      <div class="relative w-20 h-20 mx-auto">
+        <div class="absolute inset-0 rounded-full bg-indigo-100 animate-ping opacity-75"></div>
+        <div class="relative w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <svg class="w-9 h-9 animate-spin" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-black text-slate-900">Analyzing Your Profile...</h3>
+        <p class="text-xs text-slate-500 mt-1">Cross-referencing criteria against NSP, SSP, and State portals.</p>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-left space-y-2.5 text-xs">
+        <div id="scan-step-1" class="flex items-center gap-2 text-slate-500">
+          <span class="w-3 h-3 rounded-full border-2 border-slate-300 animate-spin"></span>
+          <span>Checking education eligibility...</span>
+        </div>
+        <div id="scan-step-2" class="flex items-center gap-2 text-slate-500">
+          <span class="w-3 h-3 rounded-full border-2 border-slate-300"></span>
+          <span>Checking category & state domicile eligibility...</span>
+        </div>
+        <div id="scan-step-3" class="flex items-center gap-2 text-slate-500">
+          <span class="w-3 h-3 rounded-full border-2 border-slate-300"></span>
+          <span>Checking income criteria...</span>
+        </div>
+        <div id="scan-step-4" class="flex items-center gap-2 text-slate-500">
+          <span class="w-3 h-3 rounded-full border-2 border-slate-300"></span>
+          <span>Checking academic requirements...</span>
+        </div>
+        <div id="scan-step-5" class="flex items-center gap-2 text-slate-500">
+          <span class="w-3 h-3 rounded-full border-2 border-slate-300"></span>
+          <span>Finding best NSP, SSP & State matches...</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/80 mt-auto py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold">
+          🎓
+        </div>
+        <span class="font-bold text-slate-800">ScholarFind Assistant</span>
+        <span>— NSP, SSP & Government Schemes Portal</span>
+      </div>
+      <div>
+        Direct links to official National & State Government portals (NSP, SSP, MahaDBT).
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/components.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
